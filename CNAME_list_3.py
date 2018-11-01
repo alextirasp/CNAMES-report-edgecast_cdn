@@ -6,18 +6,18 @@ import json
 import sys
 import argparse
 
+import myapitoken.py
+
 '''
 CNAME reporting
 Create tab separated file for each rerquested platform (adn, wpc, wac) with all cnames and corresponding origin directory
 
 Invocation CNAME_list_3 -f <Destination path> -a <Account Hex-ID> -p <comma-separated list of platfroms>
 
+Place you API Token in file myapitoken.py (should contain line: ATok = 'TOK:<token string>')
 '''
 
-# Change account Hex below:
-#AN = '2BE4'
-# Change Authorization token below:
-ATok = 'TOK:b50b7868-ddb0-47cf-af3f-2a6fbd42f42a'
+
 
 def name_list(AN, command, results_file_name):
         rfile = open(results_file_name,'w')
