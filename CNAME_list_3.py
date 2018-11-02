@@ -6,7 +6,7 @@ import json
 import sys
 import argparse
 
-import myapitoken.py
+from myapitoken import ATok
 
 '''
 CNAME reporting
