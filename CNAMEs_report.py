@@ -1,8 +1,10 @@
 '''
-Generate csv report of all cnames and corresponding origin directory
+Generate csv report of all cnames and corresponding origin URLs for the list of account numbers
 
 alexander.tiraspolsky@verizondigitalmedia.com
 Python 3
+v2
+Added column for Account Name
 v1
 
 Invocation:
@@ -59,7 +61,7 @@ headers = {
 	'host'			:	'api.edgecast.com'
 }
 
-CSV_headers = ['AN' ,'Platform' ,'CNAME' ,'Origin http', 'Origin https' ]
+CSV_headers = ['AN' ,'Account name','Platform' ,'CNAME' ,'Origin http', 'Origin https' ]
 
 portal = {}			# populated from configuration file "portal settings" section
 AN_list = []		# populated from AN_file
@@ -192,11 +194,22 @@ def main():
 	platforms = [('adn','ADN'),('httpsmall','HTTP Small'),('httplarge','HTTP Large')]
 
 	config_report = [CSV_headers]
-	#CSV_headers = ['AN' ,'Platform' ,'CNAME' ,'Origin http', 'Origin https' ]
+	#CSV_headers = ['AN' , 'Account name', 'Platform' ,'CNAME' ,'Origin http', 'Origin https' ]
 
 
 	for AN_ID in AN_list:
 		print (f'Account {AN_ID}:')
+
+		#get Customer Name for this account
+		url = 'https://' + headers['host'] + '/v2/reporting/customers/' + AN_ID + '/customername'
+		r = requests.get(url, headers = headers)
+		if r.status_code != 200:
+			print( "Cannot retrieve customer name for AN", AN_ID, "Status code:", r.status.code)
+			account_name = 'Unknown'
+		else:
+			account_name = json.loads(r.text).get('AccountName')
+
+
 
 		for platform in platforms:
 
@@ -217,11 +230,9 @@ def main():
 			else:
 				print(f'{num_cnames} Cnames')
 
-			#print('DEBUG ===> ',r_cnames, r_origins)
-
 			#add all cnames
 			for cname in r_cnames:
-				r_line = [AN_ID, platform[1], cname[0]]
+				r_line = [AN_ID, account_name, platform[1], cname[0]]
 				http_URLs = ''
 				https_URLs = ''
 
@@ -242,7 +253,7 @@ def main():
 				if origin[3]:
 					http_URLs = ' '.join(origin[1])
 					https_URLs = ' '.join(origin[2])
-					r_line = [AN_ID, platform[1], ' ', http_URLs, https_URLs]
+					r_line = [AN_ID, account_name, platform[1], ' ', http_URLs, https_URLs]
 					config_report.append(r_line)
 
 	#write out report as csv file
