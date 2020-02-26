@@ -3,8 +3,6 @@ Generate csv report of all cnames and corresponding origin URLs for the list of 
 
 alexander.tiraspolsky@verizondigitalmedia.com
 Python 3
-v2
-Added column for Account Name
 v1
 
 Invocation:
@@ -176,8 +174,11 @@ def cnames_list(AN, platform):
 	cnames_json = json.loads(req.text)
 
 	for cname in cnames_json:
-		origin_directory = cname["OriginString"].split('/')			# split directory from root
-		cname_tuple = (cname["Name"], origin_directory[2], cname["DirPath"])
+		if cname["OriginId"] > 0:
+			origin_directory = cname["OriginString"].split('/')			# split directory from root
+			cname_tuple = (cname["Name"], origin_directory[2], cname["DirPath"])
+		else:
+			cname_tuple = (cname["Name"],' ',' ')
 		cnames.append(cname_tuple)
 
 	return( cnames )
@@ -231,30 +232,33 @@ def main():
 				print(f'{num_cnames} Cnames')
 
 			#add all cnames
-			for cname in r_cnames:
-				r_line = [AN_ID, account_name, platform[1], cname[0]]
-				http_URLs = ''
-				https_URLs = ''
+			if num_cnames >0 :
+				for cname in r_cnames:
+					r_line = [AN_ID, account_name, platform[1], cname[0]]
+					http_URLs = ''
+					https_URLs = ''
 
-				for origin in r_origins:
-					if cname[1] == origin[0]:
-						http_URLs = ' '.join(origin[1])
-						https_URLs = ' '.join(origin[2])
-						origin[3] = False 					# mark origin as not orphan
-						break
+					if num_origins >0:
+						for origin in r_origins:
+							if cname[1] == origin[0]:
+								http_URLs = ' '.join(origin[1])
+								https_URLs = ' '.join(origin[2])
+								origin[3] = False 					# mark origin as not orphan
+								break
 
-				r_line.append(http_URLs)
-				r_line.append(https_URLs)
+					r_line.append(http_URLs)
+					r_line.append(https_URLs)
 
-				config_report.append(r_line)
+					config_report.append(r_line)
 
 			#add orphaned origins
-			for origin in r_origins:
-				if origin[3]:
-					http_URLs = ' '.join(origin[1])
-					https_URLs = ' '.join(origin[2])
-					r_line = [AN_ID, account_name, platform[1], ' ', http_URLs, https_URLs]
-					config_report.append(r_line)
+			if num_origins >0:
+				for origin in r_origins:
+					if origin[3]:
+						http_URLs = ' '.join(origin[1])
+						https_URLs = ' '.join(origin[2])
+						r_line = [AN_ID, account_name, platform[1], ' ', http_URLs, https_URLs]
+						config_report.append(r_line)
 
 	#write out report as csv file
 	report_file_name = 'CNAMEs_and_origins_report_'+dt.now().strftime('%Y-%m-%d_%H-%M')+'.csv'
