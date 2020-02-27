@@ -6,9 +6,9 @@ Python 3
 v1
 
 Invocation:
-pyton3 CNAME_report_v1_3.py -a <list_of_accounts.txt> -c <configuration.txt>
+pyton3 CNAMEs_report.py -a <list_of_accounts.txt> -c <configuration.txt>
 
-- <list_of_accounts.txt> text file with account Hexid (AN) one per line. Every AN from this file will be processed by script to create upgraded profile
+- <list_of_accounts.txt> text file with account Hexid (AN) one per line. Every AN from this file will be processed by script to be added to report
 - <configuration txt> text file with the following configuration lines:
 	[portal settings]
 	auth_token = <authorization token string>
@@ -71,7 +71,7 @@ epilog = 'This script has minimal error checking. If you run into issues, the mo
 
 def parse_inputs():
 	parser = ArgumentParser(description = description, epilog = epilog)
-	parser.add_argument('-a', '--AN_file', help = 'specify file name with the list of account numbers to report RTUs', type = str, dest = 'AN_file')
+	parser.add_argument('-a', '--AN_file', help = 'specify file name with the list of account numbers for report', type = str, dest = 'AN_file')
 	parser.add_argument('-c', '--config', help = 'specify a configuration file', type = str, dest = 'config')
 	global args
 	args = parser.parse_args()
@@ -82,7 +82,6 @@ def parse_inputs():
 		sys.exit('ERROR: You need to specify file with list of account numbers with "-a"')
 
 def get_config():
-	global template_profile
 	if os.path.exists(args.config):
 		config = ConfigParser()
 		config.optionxform = str	# maintain uppercase and lowercase in config file
