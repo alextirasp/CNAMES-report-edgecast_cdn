@@ -8,7 +8,7 @@ v1
 Invocation:
 python3 CNAMEs_report.py -a <list_of_accounts.txt> -c <configuration.txt>
 
-- <list_of_accounts.txt> text file with account Hexid (AN) one per line. Every AN from this file will be processed by script to create upgraded profile
+- <list_of_accounts.txt> text file with account Hexid (AN) one per line. Every AN from this file will be processed by script to create CNAMEs and origins listing
 - <configuration txt> text file with the following configuration lines:
 	[portal settings]
 	auth_token = <authorization token string>
@@ -63,6 +63,8 @@ CSV_headers = ['AN' ,'Account name','Platform' ,'CNAME' ,'Origin http', 'Origin 
 
 portal = {}			# populated from configuration file "portal settings" section
 AN_list = []		# populated from AN_file
+MIN_AN_LENGTH = 4
+MAX_AN_LENGTH = 6
 
 
 
@@ -71,7 +73,7 @@ epilog = 'This script has minimal error checking. If you run into issues, the mo
 
 def parse_inputs():
 	parser = ArgumentParser(description = description, epilog = epilog)
-	parser.add_argument('-a', '--AN_file', help = 'specify file name with the list of account numbers to report RTUs', type = str, dest = 'AN_file')
+	parser.add_argument('-a', '--AN_file', help = 'specify file name with the list of account numbers to report CNAMEs and Origins', type = str, dest = 'AN_file')
 	parser.add_argument('-c', '--config', help = 'specify a configuration file', type = str, dest = 'config')
 	global args
 	args = parser.parse_args()
@@ -117,9 +119,9 @@ def get_AN_list():
 	for line in file:
 		line=line.strip()
 		if (len(line) == 0): continue	# ignore empty line
-		elif (len(line) <4):
+		elif (len(line) < MIN_AN_LENGTH):
 			print('AN too short - %s - skipped' % line)
-		elif (len(line) >5):
+		elif (len(line) > MAX_AN_LENGTH):
 			print('AN too long - %s - skipped' % line)
 		else:
 			if not all(c in string.hexdigits for c in line):
