@@ -174,7 +174,7 @@ def main():
 	req = requests.get(url, headers = headers)
 
 	if req.status_code != 200:
-		sys.exit(f'Cannot get MCC accounts information for PCC {args.PCC_HexID}. Status code {req.status.code} - {req.text}')
+		sys.exit(f'Cannot get MCC accounts information for PCC {args.PCC_HexID}. Status code {req.status_code} - {req.text}')
 
 	AN_json_list = 	json.loads(req.text)
 	for AN_json in AN_json_list:
@@ -198,7 +198,7 @@ def main():
 		url = 'https://' + headers['host'] + '/v2/reporting/customers/' + AN_ID + '/customername'
 		r = requests.get(url, headers = headers)
 		if r.status_code != 200:
-			resultslog.write( f'Cannot retrieve customer name for AN {AN_ID}, Status code: {r.status.code}')
+			resultslog.write( f'Cannot retrieve customer name for AN {AN_ID}, Status code: {r.status_code}')
 			account_name = 'Unknown'
 		else:
 			account_name = json.loads(r.text).get('AccountName')
