@@ -3,10 +3,14 @@ Generate csv report of all cnames and corresponding origin URLs for the list of 
 
 alexander.tiraspolsky@verizondigitalmedia.com
 Python 3
+v2
+Added option -n to define single AN
 v1
 
 Invocation:
-python3 CNAMEs_report.py -a <list_of_accounts.txt> -c <configuration.txt>
+method1: python3 CNAMEs_report.py -a <list_of_accounts.txt> -c <configuration.txt>
+method2: python3 CNAMEs_report.py -n <single_AN> -c <configuration.txt>
+
 
 - <list_of_accounts.txt> text file with account Hexid (AN) one per line. Every AN from this file will be processed by script to create CNAMEs and origins listing
 - <configuration txt> text file with the following configuration lines:
@@ -74,6 +78,7 @@ epilog = 'This script has minimal error checking. If you run into issues, the mo
 def parse_inputs():
 	parser = ArgumentParser(description = description, epilog = epilog)
 	parser.add_argument('-a', '--AN_file', help = 'specify file name with the list of account numbers to report CNAMEs and Origins', type = str, dest = 'AN_file')
+	parser.add_argument('-n', '--AccountNumber', help = 'specify account number to report CNAMEs and Origins', type = str, dest = 'AN')
 	parser.add_argument('-c', '--config', help = 'specify a configuration file', type = str, dest = 'config')
 	global args
 	args = parser.parse_args()
@@ -81,7 +86,8 @@ def parse_inputs():
 	if not args.config:
 		sys.exit('ERROR: You need to specifiy configuration file with "-c"')
 	if not args.AN_file:
-		sys.exit('ERROR: You need to specify file with list of account numbers with "-a"')
+		if not args.AN:
+			sys.exit('ERROR: You need to specify either file with list of account numbers with "-a" or single account number with "-n"')
 
 def get_config():
 	global template_profile
@@ -189,7 +195,11 @@ def cnames_list(AN, platform):
 def main():
 	parse_inputs()
 	get_config()
-	get_AN_list()
+
+	if args.AN_file:
+		get_AN_list()
+	else:
+		AN_list.append(args.AN)
 
 	if len(AN_list) == 0:
 		sys.exit("No valid account numbers provided in the list file ")
