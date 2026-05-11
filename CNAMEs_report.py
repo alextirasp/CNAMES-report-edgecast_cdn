@@ -3,8 +3,12 @@ Generate csv report of all cnames and corresponding origin URLs for the list of 
 
 alexander.tiraspolsky@verizondigitalmedia.com
 Python 3
+v3
+Includes directory path for internal (CDN) origin
+
 v2
 Added option -n to define single AN
+
 v1
 
 Invocation:
@@ -90,7 +94,6 @@ def parse_inputs():
 			sys.exit('ERROR: You need to specify either file with list of account numbers with "-a" or single account number with "-n"')
 
 def get_config():
-	global template_profile
 	if os.path.exists(args.config):
 		config = ConfigParser()
 		config.optionxform = str	# maintain uppercase and lowercase in config file
@@ -125,9 +128,9 @@ def get_AN_list():
 	for line in file:
 		line=line.strip()
 		if (len(line) == 0): continue	# ignore empty line
-		elif (len(line) < MIN_AN_LENGTH):
+		elif (len(line) <MIN_AN_LENGTH):
 			print('AN too short - %s - skipped' % line)
-		elif (len(line) > MAX_AN_LENGTH):
+		elif (len(line) >MAX_AN_LENGTH):
 			print('AN too long - %s - skipped' % line)
 		else:
 			if not all(c in string.hexdigits for c in line):
@@ -186,7 +189,7 @@ def cnames_list(AN, platform):
 			origin_directory = cname["OriginString"].split('/')			# split directory from root
 			cname_tuple = (cname["Name"], origin_directory[2], cname["DirPath"])
 		else:
-			cname_tuple = (cname["Name"],' ',' ')
+			cname_tuple = (cname["Name"],'CDN_origin',cname["DirPath"])
 		cnames.append(cname_tuple)
 
 	return( cnames )
@@ -244,12 +247,15 @@ def main():
 				print(f'{num_cnames} Cnames')
 
 			#add all cnames
-			if num_cnames >0 :
-				for cname in r_cnames:
-					r_line = [AN_ID, account_name, platform[1], cname[0]]
-					http_URLs = ''
-					https_URLs = ''
+			for cname in r_cnames:
+				r_line = [AN_ID, account_name, cname[0]]
+				http_URLs = ''
+				https_URLs = ''
 
+				if cname[1] == 'CDN_origin':
+					http_URLs = cname[1]+cname[2]
+
+				else:
 					if num_origins >0:
 						for origin in r_origins:
 							if cname[1] == origin[0]:
@@ -258,10 +264,10 @@ def main():
 								origin[3] = False 					# mark origin as not orphan
 								break
 
-					r_line.append(http_URLs)
-					r_line.append(https_URLs)
+				r_line.append(http_URLs)
+				r_line.append(https_URLs)
 
-					config_report.append(r_line)
+				config_report.append(r_line)
 
 			#add orphaned origins
 			if num_origins >0:
